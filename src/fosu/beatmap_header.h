@@ -56,6 +56,14 @@ struct BeatmapHeader {
   f64              slider_multiplier = 1.4;
   f64              slider_tick_rate = 1;
 
+  // hp, cs, od and ar as the file gives them, before Easy, Hard Rock or
+  // Difficulty Adjust change the fields above. osu!stable's Score V1 difficulty
+  // multiplier is worked out from these, not from the modded settings.
+  f64              raw_hp = 5;
+  f64              raw_cs = 5;
+  f64              raw_od = 5;
+  f64              raw_ar = 5;
+
   // [Events]
   std::string_view background;
   std::string_view video;

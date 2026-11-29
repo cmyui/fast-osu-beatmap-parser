@@ -224,6 +224,12 @@ class Parser {
     using namespace internal;
     if (!apply_legacy_rules(map, opts.client, scratch))
       return ParseErrorCode::OutOfMemory;
+    // The file's difficulty, before any mod changes it, for osu!stable's Score
+    // V1 difficulty multiplier, which is worked out before mods.
+    map.raw_hp = map.hp;
+    map.raw_cs = map.cs;
+    map.raw_od = map.od;
+    map.raw_ar = map.ar;
     // Difficulty mods catch and mania do not implement.
     if (!apply_mods_before_calculations(map, opts.mods))
       return ParseErrorCode::InvalidOptions;
