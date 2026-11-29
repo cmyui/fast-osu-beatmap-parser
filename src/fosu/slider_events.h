@@ -7,6 +7,7 @@
 #include <fosu/compiler.h>
 #include <fosu/parse_options.h>
 #include <fosu/slider_event.h>
+#include <fosu/slider_geometry.h>
 #include <fosu/slider_path.h>
 #include <fosu/slider_timing.h>
 #include <fosu/types.h>
