@@ -217,6 +217,44 @@ static void test_invalid_mod_options_fail_the_parse() {
   }
 }
 
+// The raw difficulty keeps the file's settings, whatever mod changes hp, cs,
+// od and ar: osu!stable's Score V1 difficulty multiplier reads these.
+static void test_raw_difficulty_keeps_the_file_settings() {
+  const std::string input =
+      "osu file format v14\n[General]\nMode:0\n"
+      "[Difficulty]\nHPDrainRate:4\nCircleSize:5\nOverallDifficulty:8\n"
+      "ApproachRate:9\nSliderMultiplier:1\n[TimingPoints]\n0,500\n"
+      "[HitObjects]\n100,100,1000,1,0\n";
+  for (bool simd : {false, true}) {
+    const auto plain = parse_str(input, simd, {});
+    CHECK_EQ(plain.raw_hp, 4);
+    CHECK_EQ(plain.raw_cs, 5);
+    CHECK_EQ(plain.raw_od, 8);
+    CHECK_EQ(plain.raw_ar, 9);
+
+    // Hard Rock caps od and ar at 10, so the raw settings can't be recovered
+    // from the modded ones; they are kept as the file gives them.
+    const auto hr = parse_str(input, simd, {.mods = Mods::HardRock});
+    CHECK_EQ(hr.od, 10);
+    CHECK_EQ(hr.ar, 10);
+    CHECK_EQ(hr.raw_hp, 4);
+    CHECK_EQ(hr.raw_cs, 5);
+    CHECK_EQ(hr.raw_od, 8);
+    CHECK_EQ(hr.raw_ar, 9);
+
+    const auto ez = parse_str(input, simd, {.mods = Mods::Easy});
+    CHECK_EQ(ez.cs, 2.5);
+    CHECK_EQ(ez.raw_cs, 5);
+    CHECK_EQ(ez.raw_od, 8);
+
+    // Difficulty Adjust replaces the settings, but not the raw ones.
+    const auto da = parse_str(input, simd, {.adjust = {.od = 3, .hp = 1}});
+    CHECK_EQ(da.od, 3);
+    CHECK_EQ(da.raw_od, 8);
+    CHECK_EQ(da.raw_hp, 4);
+  }
+}
+
 int main() {
   test_hard_rock_raises_difficulty_and_flips_vertically();
   test_hard_rock_caps_difficulty_at_10();
@@ -226,6 +264,7 @@ int main() {
   test_rate_mods_scale_every_time();
   test_rate_mods_scale_calculated_slider_values();
   test_difficulty_adjust_replaces_settings_and_flips();
+  test_raw_difficulty_keeps_the_file_settings();
   test_stacking_follows_the_adjusted_approach_rate();
   test_invalid_mod_options_fail_the_parse();
   return test_result();
