@@ -1,11 +1,10 @@
 find_package(Python REQUIRED COMPONENTS Interpreter)
 find_package(Threads REQUIRED)
 # Test both real engine builds, rather than a scalar-shaped route compiled
-# with SIMD helpers. Keep their inline symbols isolated from each other.
-add_library(test_scalar_engine SHARED EXCLUDE_FROM_ALL tests/reference/scalar_engine.cc)
+# with SIMD helpers. Linked into the same executables as the SIMD engine,
+# which their per-ISA namespaces keep apart.
+add_library(test_scalar_engine STATIC EXCLUDE_FROM_ALL tests/reference/scalar_engine.cc)
 fosu_configure(test_scalar_engine scalar native)
-set_target_properties(test_scalar_engine PROPERTIES
-  CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 if(BUILD_TESTING)
   set(_tests numeric sections string_lookup hitobject_fields storage hardening
              slider_timing slider_paths stacking mods clients

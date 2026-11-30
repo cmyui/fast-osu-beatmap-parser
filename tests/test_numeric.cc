@@ -2,6 +2,7 @@
 
 #include <fosu/arena.h>
 #include <fosu/beatmap.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/primitives/vector_ops.h>
 #include <fosu/engine/timing_points/point.h>

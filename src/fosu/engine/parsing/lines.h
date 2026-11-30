@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/primitives/byte_scan.h>
 #include <fosu/parse_options.h>
@@ -8,6 +9,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 // Like stable, only whole-line comments are skipped. lazer also strips a
 // trailing "//..." outside [Metadata]; that is not supported (yet).
@@ -93,4 +95,5 @@ inline const char* skip_section(const char* p, const char* end) {
   return end;
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

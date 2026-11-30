@@ -1,9 +1,11 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/primitives/vector_ops.h>
 #include <fosu/types.h>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 #if FOSU_SIMD_NEON
 // Four right-aligned groups of four decimal digits, independently converted.
@@ -16,4 +18,5 @@ inline uint32x4_t decimal_groups(uint8x16_t digits) {
 }
 #endif
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

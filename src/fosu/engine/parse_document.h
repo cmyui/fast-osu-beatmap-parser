@@ -2,6 +2,7 @@
 
 #include <fosu/beatmap.h>
 #include <fosu/engine/hit_objects/slider.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/key_value.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/parsing/numbers.h>
@@ -28,6 +29,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 static_assert(kSectionGeneral == 1u << static_cast<i32>(Section::General) &&
                   kSectionDifficulty ==
@@ -301,4 +303,5 @@ inline constexpr ParsingEngine compiled_engine{
     parse_document,
 };
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

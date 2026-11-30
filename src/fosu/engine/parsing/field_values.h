@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/types.h>
 
@@ -11,6 +12,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline bool consumed_field_value(std::string_view input, const char* next) {
   if (next == input.data())
@@ -110,4 +112,5 @@ inline std::optional<bool> parse_field_boolean(std::string_view input) {
   return std::nullopt;
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

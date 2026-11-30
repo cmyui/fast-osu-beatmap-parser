@@ -1,6 +1,7 @@
 #pragma once
 
 #include <fosu/engine/hit_objects/samples.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/primitives/packed_digits.h>
 #include <fosu/parse_options.h>
@@ -12,6 +13,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 enum class HitObjectKind {
   Circle,
@@ -121,4 +123,5 @@ std::optional<TimedHitObjectDetails> parse_hold_details(f64         start_time,
   return TimedHitObjectDetails{end_time, *sample};
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

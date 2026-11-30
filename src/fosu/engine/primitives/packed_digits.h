@@ -8,6 +8,7 @@
 // parser-wide contract: kBufferPadding readable zero bytes past the end
 // of the input buffer.
 
+#include <fosu/engine/isa.h>
 #include <fosu/types.h>
 
 #include <cstring>
@@ -16,6 +17,7 @@
 #endif
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline u32 load_u32_le(const char* p) {
   u32 v;
@@ -80,4 +82,5 @@ inline u64 swar_parse_u64(const char* p, u32 len) {
          32;  // 1e4*2^32 + 1
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

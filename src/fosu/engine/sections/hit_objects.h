@@ -6,6 +6,7 @@
 #include <fosu/engine/hit_objects/object_types.h>
 #include <fosu/engine/hit_objects/samples.h>
 #include <fosu/engine/hit_objects/slider.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/primitives/byte_scan.h>
@@ -22,6 +23,7 @@
 #include <optional>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 // Parses one complete [HitObjects] section and publishes accepted objects.
 // Object-specific syntax is delegated after the common fields are decoded.
@@ -504,4 +506,5 @@ const char* parse_hitobjects_section(Beatmap&         beatmap,
   return p;
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

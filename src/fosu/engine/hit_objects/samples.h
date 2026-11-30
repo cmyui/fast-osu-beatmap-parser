@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/primitives/byte_scan.h>
 #include <fosu/engine/primitives/packed_digits.h>
@@ -11,6 +12,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 // Four ASCII digits in the low byte of four 16-bit lanes. The empty high
 // bytes keep these additions independent; bit 8 tests both bounds per lane.
@@ -115,4 +117,5 @@ parse_hit_sample(const char* p, const char* end, bool banks_only = false) {
   return sample;
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

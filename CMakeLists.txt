@@ -7,7 +7,7 @@ if(NOT CMAKE_HOST_WIN32)
   set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g" CACHE STRING "Debug C++ flags")
 endif()
 
-project(fosu VERSION 0.9.0 LANGUAGES C CXX)
+project(fosu VERSION 0.10.0 LANGUAGES C CXX)
 include(CTest)
 include(GNUInstallDirs)
 
@@ -100,6 +100,7 @@ target_sources(fosu_headers INTERFACE FILE_SET HEADERS BASE_DIRS src FILES
   src/fosu/parser.h
   src/fosu/runtime.h
   src/fosu/types.h
+  src/fosu/engine/isa.h
   src/fosu/engine/hit_objects/common_fields.h
   src/fosu/engine/hit_objects/object_types.h
   src/fosu/engine/hit_objects/samples.h

@@ -1,11 +1,13 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/types.h>
 
 #include <limits>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 // NaN has a defined gameplay meaning only for inherited timing points.
 inline const char* parse_beat_length(const char* p, const char* end, f64& out) {
@@ -20,4 +22,5 @@ inline const char* parse_beat_length(const char* p, const char* end, f64& out) {
   return parse_osu_double(p, end, out);
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

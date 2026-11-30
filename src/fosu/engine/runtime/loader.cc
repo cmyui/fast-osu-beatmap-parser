@@ -1,3 +1,4 @@
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parse_document.h>
 #include <fosu/engine/parsing/string_lookup.h>
 #include <fosu/engine/parsing_engine.h>

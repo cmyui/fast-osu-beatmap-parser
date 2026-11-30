@@ -4,6 +4,17 @@ Include `fosu/parser.h`, add `src` to your include path, and compile as C++20.
 The header-only parser uses the caller's compiler flags. Define
 `FOSU_DISABLE_SIMD` to disable explicit SIMD paths.
 
+Engine code is compiled into a namespace for its instruction set, so one
+binary can hold engines built for several and pick one at runtime without the
+runtime library: compile `fosu/engine/parse_document.h` in a second
+translation unit with `FOSU_COMPILE_AVX2`, return its
+`fosu::internal::compiled_engine`, and pass it to `fosu::Parser` when
+`fosu_dispatch::host_supports_avx2()` allows. Other inline code in that
+translation unit still merges with the rest of the program's, so it must not
+be compiled with different instruction-set flags: MSVC compiles AVX2
+intrinsics without `/arch:AVX2`; GCC and Clang need the runtime library's
+separate engine libraries instead.
+
 ```cpp
 #include <fosu/parser.h>
 

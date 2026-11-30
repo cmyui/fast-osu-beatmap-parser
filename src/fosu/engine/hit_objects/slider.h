@@ -10,6 +10,7 @@
 #include <fosu/compiler.h>
 #include <fosu/engine/hit_objects/common_fields.h>
 #include <fosu/engine/hit_objects/samples.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/primitives/digit_groups.h>
 #include <fosu/engine/primitives/packed_digits.h>
@@ -30,6 +31,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 struct HitObjectCounts {
   size_t      objects = 0;
@@ -578,4 +580,5 @@ FOSU_NOINLINE bool parse_slider_as(
   object.slider = static_cast<u32>(counts.sliders++);
   return true;
 }
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

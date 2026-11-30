@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/types.h>
 
 #include <array>
@@ -8,6 +9,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 // FNV-1a: constant keys are hashed during compilation; input keys at lookup.
 constexpr u32 string_hash(std::string_view key) {
@@ -74,4 +76,5 @@ consteval auto make_string_lookup(const StringEntry<Value> (&entries)[N]) {
   return StringLookup<Value, N>(entries);
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

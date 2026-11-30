@@ -2,6 +2,7 @@
 
 #include <fosu/beatmap.h>
 #include <fosu/beatmap_header.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/field_values.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/parsing/string_lookup.h>
@@ -13,6 +14,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 struct KeyValue {
   std::string_view key;
@@ -105,4 +107,5 @@ inline const char* parse_key_value_section(
   });
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

@@ -3,6 +3,7 @@
 // Scalar/SWAR numeric parsing. Like the rest of the parser, these helpers
 // assume the buffer is followed by kBufferPadding readable zero bytes.
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/primitives/packed_digits.h>
 #include <fosu/engine/third_party/fast_float.h>
 #include <fosu/types.h>
@@ -13,6 +14,7 @@
 #include <system_error>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline bool is_digit(char c) {
   return static_cast<u8>(c - '0') <= 9;
@@ -215,4 +217,5 @@ inline const char* parse_osu_float(const char* p,
   return skip_numeric_space(r.ptr, end);
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

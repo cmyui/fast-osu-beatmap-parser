@@ -2,6 +2,7 @@
 
 #include <fosu/beatmap.h>
 #include <fosu/beatmap_header.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/field_values.h>
 #include <fosu/engine/parsing/key_value.h>
 #include <fosu/engine/parsing/numbers.h>
@@ -20,6 +21,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline std::optional<i32> parse_mode(std::string_view input) {
   const auto value = parse_field_integer(input);
@@ -149,4 +151,5 @@ const char* parse_general_section(Beatmap&    beatmap,
   return parse_key_value_section<C>(beatmap, kGeneralFields<F, C>, p, end);
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal
