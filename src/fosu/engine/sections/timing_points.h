@@ -3,6 +3,7 @@
 #include "fosu/format.h"
 
 #include <fosu/beatmap.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/primitives/byte_scan.h>
 #include <fosu/engine/primitives/vector_ops.h>
@@ -15,6 +16,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 template <Format F, Client C>
 const char* parse_timing_points_section(Beatmap&    beatmap,
@@ -62,4 +64,5 @@ const char* parse_timing_points_section(Beatmap&    beatmap,
   return p;
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

@@ -2,12 +2,14 @@
 
 #include <fosu/beatmap.h>
 #include <fosu/beatmap_header.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/field_values.h>
 #include <fosu/engine/parsing/key_value.h>
 #include <fosu/engine/parsing/string_lookup.h>
 #include <fosu/parse_options.h>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline constexpr auto kMetadataFields = make_string_lookup<FieldParser>({
     {"TitleUnicode", assign_field_text<&BeatmapHeader::title_unicode>},
@@ -31,4 +33,5 @@ const char* parse_metadata_section(Beatmap&    beatmap,
   return parse_key_value_section<C>(beatmap, kMetadataFields, p, end);
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

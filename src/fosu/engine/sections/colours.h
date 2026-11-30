@@ -1,6 +1,7 @@
 #pragma once
 
 #include <fosu/beatmap.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/field_values.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/primitives/byte_scan.h>
@@ -13,6 +14,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline std::optional<u32> parse_colour(std::string_view input) {
   u32 rgb = 0;
@@ -87,4 +89,5 @@ inline size_t list_stable_combo_colours(Beatmap&                beatmap,
   return count;
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

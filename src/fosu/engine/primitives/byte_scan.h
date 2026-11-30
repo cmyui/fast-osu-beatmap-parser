@@ -1,10 +1,12 @@
 #pragma once
+#include <fosu/engine/isa.h>
 #include <fosu/engine/primitives/vector_ops.h>
 #include <fosu/types.h>
 
 #include <cstring>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 #if FOSU_SIMD_NEON
 inline u32 first_line_end16(uint8x16_t bytes) {
   constexpr u8 positions[16] = {0, 1, 2,  3,  4,  5,  6,  7,
@@ -99,4 +101,5 @@ inline const char* find_line_end(const char* p, const char* end) {
 #endif
   return p;
 }
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

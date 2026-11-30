@@ -1,27 +1,13 @@
 #pragma once
+#include <fosu/engine/isa.h>
 #include <fosu/types.h>
-
-#if (defined(FOSU_COMPILE_AVX2) ||                                     \
-     (!defined(_MSC_VER) && defined(__AVX2__) && defined(__BMI__))) && \
-    !defined(FOSU_DISABLE_SIMD)
-#define FOSU_SIMD_X86 1
-#include <immintrin.h>
-#else
-#define FOSU_SIMD_X86 0
-#endif
-#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(FOSU_DISABLE_SIMD)
-#define FOSU_SIMD_NEON 1
-#include <arm_neon.h>
-#else
-#define FOSU_SIMD_NEON 0
-#endif
-#define FOSU_SIMD (FOSU_SIMD_X86 || FOSU_SIMD_NEON)
 
 #if FOSU_SIMD_NEON
 #include <bit>
 #endif
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 #if FOSU_SIMD
 // Keep the native BMI operation on x86: GCC can add zero-input branches
 // around std::countr_zero even when TZCNT already defines that result.
@@ -117,4 +103,5 @@ inline u32 nondigit_mask32(Bytes32 v) {
 }
 #endif
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

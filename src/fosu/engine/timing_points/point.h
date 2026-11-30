@@ -2,6 +2,7 @@
 
 #include <fosu/beatmap.h>
 #include <fosu/compiler.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/parsing/sample_sets.h>
@@ -17,6 +18,7 @@
 #include <optional>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 // Parse a timing point, including omitted legacy fields. A present field
 // must parse completely; NaN is meaningful only when inherited. Invalid
@@ -130,4 +132,5 @@ FOSU_ALWAYS_INLINE const char* parse_common_timing_point(const char* p,
   return after_line_ending(line_end, file_end);
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

@@ -1,5 +1,6 @@
 #pragma once
 #include <fosu/beatmap.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/lines.h>
 #include <fosu/engine/parsing/numbers.h>
 #include <fosu/engine/parsing/string_lookup.h>
@@ -15,6 +16,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline std::string_view strip_quotes(std::string_view v) {
   if (v.size() >= 2 && v.front() == '"' && v.back() == '"')
@@ -186,4 +188,5 @@ const char* parse_events_section(Beatmap&    bm,
 #endif
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

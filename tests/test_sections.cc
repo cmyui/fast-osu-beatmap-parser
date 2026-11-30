@@ -1,6 +1,7 @@
 #include "fosu/format.h"
 
 #include <fosu/beatmap.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parse_document.h>
 #include <fosu/engine/primitives/byte_scan.h>
 #include <fosu/engine/primitives/vector_ops.h>

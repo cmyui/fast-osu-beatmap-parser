@@ -1,5 +1,6 @@
 #include <fosu/beatmap.h>
 #include <fosu/engine/hit_objects/object_types.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parse_document.h>
 #include <fosu/engine/primitives/vector_ops.h>
 #include <fosu/parse_options.h>
@@ -368,7 +369,20 @@ static void test_bspline_degree_needs_lazer_format() {
   }
 }
 
+// The scalar engine shares this executable with the one this file is built
+// for: each is its instruction set's own build, in its own namespace.
+static void test_engines_for_different_instruction_sets_stay_apart() {
+  const fosu::ParsingEngine& own = fosu::internal::compiled_engine;
+  const fosu::ParsingEngine& scalar = fosu_test::scalar_engine();
+  CHECK(scalar.kind == fosu::EngineKind::Scalar);
+#if FOSU_SIMD
+  CHECK(own.kind != fosu::EngineKind::Scalar);
+  CHECK(own.parse_document != scalar.parse_document);
+#endif
+}
+
 int main() {
+  test_engines_for_different_instruction_sets_stay_apart();
   test_exactly_one_kind_helper_is_true();
   test_bspline_degree_needs_lazer_format();
   test_unknown_hitsound_bits_are_kept();

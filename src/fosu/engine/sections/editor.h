@@ -2,6 +2,7 @@
 
 #include <fosu/beatmap.h>
 #include <fosu/beatmap_header.h>
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/field_values.h>
 #include <fosu/engine/parsing/key_value.h>
 #include <fosu/engine/parsing/lines.h>
@@ -21,6 +22,7 @@
 #include <system_error>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 inline size_t set_default_velocity_presets(Beatmap& beatmap) {
   beatmap.velocity_presets[0] = 0.75;
@@ -132,4 +134,5 @@ const char* parse_editor_section(Beatmap&    beatmap,
   });
 }
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

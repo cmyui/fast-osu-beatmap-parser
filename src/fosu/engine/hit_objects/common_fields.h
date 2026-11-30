@@ -21,6 +21,7 @@
 // the buffer (see io.h); all paths rely on it to load past short lines
 // and speculate past field boundaries safely.
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/primitives/digit_groups.h>
 #include <fosu/engine/primitives/vector_ops.h>
 #include <fosu/types.h>
@@ -29,6 +30,7 @@
 #include <cstdlib>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 
 #if !FOSU_SIMD
 struct HitObjectParseConstants {};  // the scalar path has no vector constants
@@ -187,4 +189,5 @@ consteval auto make_prefix_shuffles() {
 inline constexpr auto kPrefixShuffles = make_prefix_shuffles();
 #endif
 
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fosu/engine/isa.h>
 #include <fosu/engine/parsing/string_lookup.h>
 #include <fosu/parse_options.h>
 #include <fosu/types.h>
@@ -8,6 +9,7 @@
 #include <string_view>
 
 namespace fosu::internal {
+inline namespace FOSU_ENGINE {
 // Ordinals match the public kSection bits; None only fills ordinal 0.
 // Unknown is any span fosu skips: before stable's first header, or a section
 // fosu does not read, including ones a client knows.
@@ -75,4 +77,5 @@ constexpr Section match_section(std::string_view line, Section current) {
     return section ? *section : current;
   }
 }
+}  // namespace FOSU_ENGINE
 }  // namespace fosu::internal
