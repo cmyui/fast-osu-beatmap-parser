@@ -2,6 +2,7 @@
 #include <fosu/engine/hit_objects/object_types.h>
 #include <fosu/engine/isa.h>
 #include <fosu/engine/parse_document.h>
+#include <fosu/engine/parsing_engine.h>
 #include <fosu/engine/primitives/vector_ops.h>
 #include <fosu/parse_options.h>
 #include <fosu/parser.h>
