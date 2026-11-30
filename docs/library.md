@@ -77,6 +77,14 @@ have their endpoints populated. End-time calculation also fills
 `Beatmap::slider_velocities`, in osu! pixels per millisecond, indexed by slider.
 Reading a field never triggers calculation.
 
+osu!standard stacking isn't calculated by default either.
+`{.apply_stacking = true}` fills `Beatmap::stacking`, indexed by hit object,
+with each object's `stack_height` and `stack_offset`, and moves each object
+and its slider's control points by that offset. `{.calculate_stacking = true}`
+fills `Beatmap::stacking` alone and leaves every object where the map places
+it, for callers that need both the heights and the exact unstacked positions.
+Either one also calculates slider paths and end times.
+
 ## Runtime engine selection
 
 Link the installed `fosu::fosu` CMake target:

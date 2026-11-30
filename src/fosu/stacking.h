@@ -122,7 +122,9 @@ inline void move_stacked_objects(Beatmap& map) {
   }
 }
 
-inline bool apply_stacking(Beatmap& map, Arena* result_arena) {
+// Fills map.stacking: each object's osu!lazer stack height and offset. The
+// objects stay where they are; move_stacked_objects moves them.
+inline bool set_stacking(Beatmap& map, Arena* result_arena) {
   if (map.mode != 0 || map.hit_objects.empty())
     return true;
   auto* stacking =
@@ -153,8 +155,6 @@ inline bool apply_stacking(Beatmap& map, Arena* result_arena) {
     const f32 offset = stack.stack_height * scale * -6.4f;
     stack.stack_offset = {offset, offset};
   }
-  // Calculate every height against unstacked geometry before moving anything.
-  move_stacked_objects(map);
   return true;
 }
 
@@ -258,10 +258,12 @@ inline void calculate_stable_old_stacks(
   }
 }
 
-inline bool apply_stable_stacking(Beatmap&                         map,
-                                  std::span<const StableSliderEnd> slider_ends,
-                                  Arena*                           result_arena,
-                                  Arena* scratch_arena) {
+// Fills map.stacking: each object's osu!stable stack height and offset. The
+// objects stay where they are; move_stacked_objects moves them.
+inline bool set_stable_stacking(Beatmap&                         map,
+                                std::span<const StableSliderEnd> slider_ends,
+                                Arena*                           result_arena,
+                                Arena* scratch_arena) {
   if (map.mode != 0 || map.hit_objects.empty())
     return true;
   const size_t count = map.hit_objects.size();
@@ -327,7 +329,6 @@ inline bool apply_stable_stacking(Beatmap&                         map,
     const f32 shift_by = -(static_cast<f32>(stack.stack_height) * offset);
     stack.stack_offset = {shift_by, shift_by};
   }
-  move_stacked_objects(map);
   return true;
 }
 

@@ -27,6 +27,7 @@ struct ParseOptions {
   bool             calculate_slider_end_times = false;
   bool             calculate_slider_paths = false;
   bool             calculate_slider_events = false;
+  bool             calculate_stacking = false;
   bool             apply_stacking = false;
   Mods             mods = Mods::None;
   Client           client = Client::Stable;
