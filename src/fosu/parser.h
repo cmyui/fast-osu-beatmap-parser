@@ -214,7 +214,8 @@ class Parser {
   }
 
   ParseErrorCode post_process(ParseOptions opts) noexcept {
-    const bool stacking = opts.apply_stacking && beatmap_.mode == 0;
+    const bool stacking =
+        (opts.calculate_stacking || opts.apply_stacking) && beatmap_.mode == 0;
     const bool events = opts.calculate_slider_events;
     const bool paths = opts.calculate_slider_paths || events || stacking;
 
@@ -239,6 +240,9 @@ class Parser {
     if (stable ? !calculate_stable(map, opts, paths, events, stacking)
                : !calculate_lazer(map, opts, paths, events, stacking))
       return ParseErrorCode::OutOfMemory;
+    // Every height is worked out against the unstacked objects first.
+    if (opts.apply_stacking && !map.stacking.empty())
+      move_stacked_objects(map);
     apply_clock_rate(map, opts.mods);
     return ParseErrorCode::None;
   }
@@ -257,7 +261,7 @@ class Parser {
            (!events || set_slider_events(map, opts.client, result, scratch)) &&
            (!end_times ||
             set_slider_end_times(map, opts.client, result, scratch)) &&
-           (!stacking || apply_stacking(map, result));
+           (!stacking || set_stacking(map, result));
   }
 
   bool calculate_stable(Beatmap&     map,
@@ -276,7 +280,7 @@ class Parser {
     return (!stacking || push_span(scratch, ends, map.sliders.size())) &&
            set_stable_slider_calculations(map, {paths, events, end_times}, ends,
                                           result, scratch) &&
-           (!stacking || apply_stable_stacking(map, ends, result, scratch));
+           (!stacking || set_stable_stacking(map, ends, result, scratch));
   }
 
   // Reads the whole file into the result arena. Returns a span with a null

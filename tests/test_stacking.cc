@@ -203,8 +203,51 @@ static void test_objects_with_several_kind_bits_stack_as_their_kind() {
   }
 }
 
+// calculate_stacking works out the heights and offsets apply_stacking does,
+// for either client, and leaves every object and control point where the map
+// places it.
+static void test_calculating_stacking_leaves_objects_in_place() {
+  const std::string input =
+      "osu file format v14\n[Difficulty]\nSliderMultiplier:1\n"
+      "[TimingPoints]\n0,500\n[HitObjects]\n100,100,1000,1,0\n"
+      "100,100,1100,1,0\n100,100,1200,2,0,L|200:100,1,100\n";
+  struct Read {
+    std::vector<int>    heights;
+    std::vector<double> offsets, positions;
+  };
+  // Copied out, as the next parse replaces the result.
+  const auto read = [&](bool simd, fosu::ParseOptions options) {
+    const auto map = parse_str(input, simd, options);
+    Read       read;
+    for (const auto& stack : map.stacking) {
+      read.heights.push_back(stack.stack_height);
+      read.offsets.insert(read.offsets.end(),
+                          {stack.stack_offset.x, stack.stack_offset.y});
+    }
+    for (const auto& object : map.hit_objects)
+      read.positions.insert(read.positions.end(), {object.x, object.y});
+    for (const auto& point : map.slider_points)
+      read.positions.insert(read.positions.end(), {point.x, point.y});
+    return read;
+  };
+  for (const auto client : {fosu::Client::Stable, fosu::Client::Lazer})
+    for (bool simd : {false, true}) {
+      const Read applied =
+          read(simd, {.apply_stacking = true, .client = client});
+      const Read calculated =
+          read(simd, {.calculate_stacking = true, .client = client});
+      const Read unstacked = read(simd, {.client = client});
+      CHECK(applied.heights.size() == 3 && applied.heights[0] > 0);
+      CHECK(calculated.heights == applied.heights);
+      CHECK(calculated.offsets == applied.offsets);
+      CHECK(applied.positions != unstacked.positions);
+      CHECK(calculated.positions == unstacked.positions);
+    }
+}
+
 int main() {
   test_objects_with_several_kind_bits_stack_as_their_kind();
+  test_calculating_stacking_leaves_objects_in_place();
   test_circles_at_one_position_stack_up_and_left();
   test_stack_offset_scales_with_circle_size();
   test_objects_at_a_slider_end_stack_down_and_right();
