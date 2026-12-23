@@ -46,11 +46,11 @@ struct HitObjectCounts {
 };
 
 // Lazer bounds coordinates and slider lengths by ±131072. stable reads any
-// finite length, and fosu keeps its coordinates where the int32 truncation
-// of a control point stays defined.
+// finite one, and fosu keeps a control point's coordinates where their int32
+// truncation stays defined, which includes INT32_MIN but not its opposite.
 template <Client C>
 inline constexpr f32 kCoordinateLimit =
-    C == Client::Lazer ? 131072.0f : 2147483520.0f;
+    C == Client::Lazer ? 131072.0f : 2147483648.0f;
 template <Client C>
 inline constexpr f64 kSliderLengthLimit =
     C == Client::Lazer ? 131072.0 : std::numeric_limits<f64>::max();
@@ -60,6 +60,23 @@ inline bool one_character_token(const char* p, const char* end) {
   if (p + 1 >= end || p[1] == '|' || p[1] == ',')
     return false;
   return p + 2 == end || p[2] == '|' || p[2] == ',';
+}
+
+// stable reads NaN, in this case only, as a slider's length.
+template <Client C>
+inline const char* parse_slider_length(const char* p,
+                                       const char* end,
+                                       f64&        length) {
+  const char* next = parse_osu_double(p, end, length, kSliderLengthLimit<C>);
+  if constexpr (C == Client::Stable) {
+    const char* symbol = skip_numeric_space(p, end);
+    if (next == p && end - symbol >= 3 &&
+        std::string_view{symbol, 3} == "NaN") {
+      length = std::numeric_limits<f64>::quiet_NaN();
+      return skip_numeric_space(symbol + 3, end);
+    }
+  }
+  return next;
 }
 
 inline bool is_ascii_letter(char value) {
@@ -167,7 +184,7 @@ FOSU_ALWAYS_INLINE std::optional<ParsedSliderPoint> parse_slider_point(
     coordinate += digits;
   } else {
     const char* next = parse_osu_float(coordinate, end, x, kCoordinateLimit<C>);
-    if (next == coordinate || next >= end || *next != ':')
+    if (next == coordinate || next >= end || *next != ':' || x == 0x1p31f)
       return std::nullopt;
     if constexpr (!LazerFormat)
       x = static_cast<f32>(static_cast<i32>(x));
@@ -184,7 +201,7 @@ FOSU_ALWAYS_INLINE std::optional<ParsedSliderPoint> parse_slider_point(
     coordinate += digits;
   } else {
     const char* next = parse_osu_float(coordinate, end, y, kCoordinateLimit<C>);
-    if (next == coordinate)
+    if (next == coordinate || y == 0x1p31f)
       return std::nullopt;
     if constexpr (!LazerFormat)
       y = static_cast<f32>(static_cast<i32>(y));
@@ -502,7 +519,7 @@ FOSU_NOINLINE bool parse_slider_as(
     const char* next = parse_short_decimal(length_begin, length);
     if (!next || next > end || *next == 'e' || *next == 'E' ||
         !(std::abs(length) <= kSliderLengthLimit<C>))
-      next = parse_osu_double(length_begin, end, length, kSliderLengthLimit<C>);
+      next = parse_slider_length<C>(length_begin, end, length);
     if (next == length_begin || (next < end && *next != ',')) {
       counts.slider_points = slider_point_begin;
       counts.slider_segments = slider_segment_begin;

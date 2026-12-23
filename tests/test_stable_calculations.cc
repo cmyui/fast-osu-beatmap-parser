@@ -201,6 +201,17 @@ static void test_negative_length_leaves_no_path() {
   }
 }
 
+// No line is longer than NaN, so trimming to it removes every line too.
+static void test_nan_length_leaves_no_path() {
+  const auto input = beatmap("0,0,1000,2,0,L|100:0,2,NaN\n");
+  for (bool simd : {false, true}) {
+    CHECK(
+        (timed_events(input, simd, Client::Stable) ==
+         Events{{SliderEventType::Head, 1000}, {SliderEventType::Tail, 1000}}));
+    CHECK_EQ(path(input, simd).points.size(), 1u);
+  }
+}
+
 // stable keeps a spinner or hold that ends before it starts; lazer ends it at
 // its start.
 static void test_ends_before_starts_are_kept() {
@@ -283,6 +294,7 @@ int main() {
   test_stable_line_flags();
   test_holds_stack_from_their_end();
   test_negative_length_leaves_no_path();
+  test_nan_length_leaves_no_path();
   test_ends_before_starts_are_kept();
   test_slider_velocities();
   test_huge_paths_fail_the_parse();
