@@ -46,11 +46,11 @@ struct HitObjectCounts {
 };
 
 // Lazer bounds coordinates and slider lengths by ±131072. stable reads any
-// finite length, and fosu keeps its coordinates where the int32 truncation
-// of a control point stays defined.
+// finite one, and fosu keeps a control point's coordinates where their int32
+// truncation stays defined, which includes INT32_MIN but not its opposite.
 template <Client C>
 inline constexpr f32 kCoordinateLimit =
-    C == Client::Lazer ? 131072.0f : 2147483520.0f;
+    C == Client::Lazer ? 131072.0f : 2147483648.0f;
 template <Client C>
 inline constexpr f64 kSliderLengthLimit =
     C == Client::Lazer ? 131072.0 : std::numeric_limits<f64>::max();
@@ -184,7 +184,7 @@ FOSU_ALWAYS_INLINE std::optional<ParsedSliderPoint> parse_slider_point(
     coordinate += digits;
   } else {
     const char* next = parse_osu_float(coordinate, end, x, kCoordinateLimit<C>);
-    if (next == coordinate || next >= end || *next != ':')
+    if (next == coordinate || next >= end || *next != ':' || x == 0x1p31f)
       return std::nullopt;
     if constexpr (!LazerFormat)
       x = static_cast<f32>(static_cast<i32>(x));
@@ -201,7 +201,7 @@ FOSU_ALWAYS_INLINE std::optional<ParsedSliderPoint> parse_slider_point(
     coordinate += digits;
   } else {
     const char* next = parse_osu_float(coordinate, end, y, kCoordinateLimit<C>);
-    if (next == coordinate)
+    if (next == coordinate || y == 0x1p31f)
       return std::nullopt;
     if constexpr (!LazerFormat)
       y = static_cast<f32>(static_cast<i32>(y));

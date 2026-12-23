@@ -361,6 +361,36 @@ static void test_coordinate_and_length_bounds() {
   }
 }
 
+// stable clamps any finite position to the playfield, and reads INT32_MIN as a
+// control point's coordinate and a spinner's end time.
+static void test_numbers_at_stable_limits() {
+  const std::string input =
+      "osu file format v14\n[TimingPoints]\n0,500\n[HitObjects]\n"
+      "3.402823466E38,-3.402823466E38,100,1,0\n"
+      "64,64,200,2,0,L|-2147483648:-2147483648,1,50\n"
+      "256,192,300,12,0,-2147483648,0:0:0:0:\n";
+  for (bool simd : {false, true}) {
+    const auto map =
+        parse_str(input, simd,
+                  {.calculate_slider_events = true, .client = Client::Stable});
+    CHECK_EQ(map.hit_objects.size(), 3u);
+    CHECK_EQ(map.hit_objects[0].x, 512);
+    CHECK_EQ(map.hit_objects[0].y, 0);
+    CHECK_EQ(map.slider_points[0].x, -2147483648.0f);
+    CHECK_EQ(map.slider_points[0].y, -2147483648.0f);
+    CHECK_EQ(map.hit_objects[2].end_time, -2147483648.0);
+    CHECK(parse_str(input, simd, kLazer).hit_objects.empty());
+  }
+  const auto document = [](const char* object) {
+    return "osu file format v14\n[HitObjects]\n" + std::string(object) + "\n";
+  };
+  for (const char* object :
+       {"64,64,200,2,0,L|2147483648:0,1,50",
+        "64,64,200,2,0,L|0:2147483648,1,50", "256,192,300,12,0,-2147483649",
+        "256,192,300,12,0,2147483648"})
+    CHECK_EQ(unloadable_line(document(object), Client::Stable), 3u);
+}
+
 // stable truncates hit object start times toward zero to whole milliseconds,
 // before a pre-v5 map's 24 ms offset. Lazer keeps fractions.
 static void test_fractional_start_times() {
@@ -518,6 +548,7 @@ int main() {
   test_combo_colour_order();
   test_curve_type_tokens();
   test_coordinate_and_length_bounds();
+  test_numbers_at_stable_limits();
   test_fractional_start_times();
   test_integer_end_times();
   test_v128_maps_in_stable();

@@ -20,6 +20,7 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <optional>
 
 namespace fosu::internal {
@@ -79,18 +80,21 @@ struct HitObjectPrefix {
 };
 
 // The x,y,time,type,hitSound prefix of a line the fast prefix does not
-// accept: signed, decimal, spaced or wide fields.
+// accept: signed, decimal, spaced or wide fields. stable clamps a position to
+// the playfield however far outside it is.
 template <Format F, Client C>
 std::optional<HitObjectPrefix> parse_hitobject_prefix(const char* p,
                                                       const char* line_end) {
-  f32         x;
-  const char* next = parse_osu_float(p, line_end, x, kCoordinateLimit<C>);
+  constexpr f32 kLimit = C == Client::Lazer ? kCoordinateLimit<C>
+                                            : std::numeric_limits<f32>::max();
+  f32           x;
+  const char*   next = parse_osu_float(p, line_end, x, kLimit);
   if (next == p || next >= line_end || *next != ',')
     return std::nullopt;
   p = next + 1;
 
   f32 y;
-  next = parse_osu_float(p, line_end, y, kCoordinateLimit<C>);
+  next = parse_osu_float(p, line_end, y, kLimit);
   if (next == p || next >= line_end || *next != ',')
     return std::nullopt;
   p = next + 1;
