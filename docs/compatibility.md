@@ -79,9 +79,11 @@ compiles its own parse, so the choice adds no per-line cost.
   or more and sorts them by start, so a shorter break neither appears nor
   starts a combo. It keeps a negative slider length, which trims away the
   whole path: the slider ends where it starts, with only its head and tail.
-  It keeps a spinner or hold that ends before it starts. Lazer keeps every
-  break in file order, reads a negative length as zero and ends such a
-  spinner or hold at its start.
+  A length of `NaN`, written just so, does the same, except in the other
+  modes, which use the path's natural length. stable also keeps a spinner or
+  hold that ends before it starts. Lazer keeps every break in file order,
+  reads a negative length as zero, rejects NaN and ends such a spinner or
+  hold at its start.
 - **Calculated values.** For osu!standard maps, lazer mode gives sliders as
   lazer's osu!standard ruleset rebuilds those its decoder reads. Its velocity
   comes from the beat length with the slider velocity rounded to single
@@ -180,10 +182,11 @@ stripped.
   Every raw field ends at the next comma, matching the official decoder's field
   split: a slider sample such as `0:0:0:0:a,b` is retained as `0:0:0:0:a`
   regardless of line length.
-- NaN is retained **only for inherited timing-point beat lengths**. It must not
-  be treated as an ordinary slider-velocity number. Other NaN/infinity values
-  are rejected. Duration uses velocity 1 for inherited NaN; consumers generating
-  ticks must also respect its tick-suppression meaning.
+- NaN is retained **only for inherited timing-point beat lengths**, and slider
+  lengths in stable mode. A NaN beat length must not be treated as an ordinary
+  slider-velocity number. Other NaN/infinity values are rejected. Duration uses
+  velocity 1 for inherited NaN; consumers generating ticks must also respect its
+  tick-suppression meaning.
 - Invalid timing points, and in lazer mode invalid hitobjects, are skipped and
   counted in `stats.malformed_lines`; in stable mode an invalid hitobject
   usually makes the map unloadable. A rejected slider leaves no points or segments in

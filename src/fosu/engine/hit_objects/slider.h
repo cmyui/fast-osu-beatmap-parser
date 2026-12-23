@@ -62,6 +62,23 @@ inline bool one_character_token(const char* p, const char* end) {
   return p + 2 == end || p[2] == '|' || p[2] == ',';
 }
 
+// stable reads NaN, in this case only, as a slider's length.
+template <Client C>
+inline const char* parse_slider_length(const char* p,
+                                       const char* end,
+                                       f64&        length) {
+  const char* next = parse_osu_double(p, end, length, kSliderLengthLimit<C>);
+  if constexpr (C == Client::Stable) {
+    const char* symbol = skip_numeric_space(p, end);
+    if (next == p && end - symbol >= 3 &&
+        std::string_view{symbol, 3} == "NaN") {
+      length = std::numeric_limits<f64>::quiet_NaN();
+      return skip_numeric_space(symbol + 3, end);
+    }
+  }
+  return next;
+}
+
 inline bool is_ascii_letter(char value) {
   return static_cast<u8>((value | 0x20) - 'a') < 26;
 }
@@ -502,7 +519,7 @@ FOSU_NOINLINE bool parse_slider_as(
     const char* next = parse_short_decimal(length_begin, length);
     if (!next || next > end || *next == 'e' || *next == 'E' ||
         !(std::abs(length) <= kSliderLengthLimit<C>))
-      next = parse_osu_double(length_begin, end, length, kSliderLengthLimit<C>);
+      next = parse_slider_length<C>(length_begin, end, length);
     if (next == length_begin || (next < end && *next != ',')) {
       counts.slider_points = slider_point_begin;
       counts.slider_segments = slider_segment_begin;
