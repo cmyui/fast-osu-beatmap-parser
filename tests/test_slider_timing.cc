@@ -353,9 +353,10 @@ static void test_events_cover_head_ticks_repeats_and_tail() {
                   {SliderEventType::Tick, 2500},
                   {SliderEventType::LegacyLastTick, 2964},
                   {SliderEventType::Tail, 3000}}));
-    const auto map = parse_str(
-        input, simd,
-        {.calculate_slider_events = true, .client = fosu::Client::Lazer});
+    const auto map = parse_str(input, simd,
+                               {.calculate_slider_paths = true,
+                                .calculate_slider_events = true,
+                                .client = fosu::Client::Lazer});
     const auto events = map.slider_events[0];
     CHECK(events[2].position == (fosu::PathPoint{400, 0}));
     CHECK(events[5].position == (fosu::PathPoint{0, 0}));

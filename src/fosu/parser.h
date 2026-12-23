@@ -217,7 +217,6 @@ class Parser {
     const bool stacking =
         (opts.calculate_stacking || opts.apply_stacking) && beatmap_.mode == 0;
     const bool events = opts.calculate_slider_events;
-    const bool paths = opts.calculate_slider_paths || events || stacking;
 
     auto&      map = beatmap_;
     auto*      scratch = scratch_arena_;
@@ -237,8 +236,8 @@ class Parser {
     apply_difficulty_adjust(map, opts.adjust);
     // Stable's own calculations are its osu!standard ones.
     const bool stable = opts.client == Client::Stable && map.mode == 0;
-    if (stable ? !calculate_stable(map, opts, paths, events, stacking)
-               : !calculate_lazer(map, opts, paths, events, stacking))
+    if (stable ? !calculate_stable(map, opts, events, stacking)
+               : !calculate_lazer(map, opts, events, stacking))
       return ParseErrorCode::OutOfMemory;
     // Every height is worked out against the unstacked objects first.
     if (opts.apply_stacking && !map.stacking.empty())
@@ -249,27 +248,32 @@ class Parser {
 
   bool calculate_lazer(Beatmap&     map,
                        ParseOptions opts,
-                       bool         paths,
                        bool         events,
                        bool         stacking) noexcept {
     using namespace internal;
+    // Events and stacking are worked out from the paths.
+    const bool paths = opts.calculate_slider_paths || events || stacking;
     const bool end_times =
         (opts.calculate_slider_end_times || stacking) && !events;
-    auto* result = result_arena_;
-    auto* scratch = scratch_arena_;
-    return (!paths || set_slider_paths(map, opts.client, result, scratch)) &&
-           (!events || set_slider_events(map, opts.client, result, scratch)) &&
-           (!end_times ||
-            set_slider_end_times(map, opts.client, result, scratch)) &&
-           (!stacking || set_stacking(map, result));
+    auto*      result = result_arena_;
+    auto*      scratch = scratch_arena_;
+    const bool calculated =
+        (!paths || set_slider_paths(map, opts.client, result, scratch)) &&
+        (!events || set_slider_events(map, opts.client, result, scratch)) &&
+        (!end_times ||
+         set_slider_end_times(map, opts.client, result, scratch)) &&
+        (!stacking || set_stacking(map, result));
+    if (!opts.calculate_slider_paths)
+      map.slider_paths = {};
+    return calculated;
   }
 
   bool calculate_stable(Beatmap&     map,
                         ParseOptions opts,
-                        bool         paths,
                         bool         events,
                         bool         stacking) noexcept {
     using namespace internal;
+    const bool paths = opts.calculate_slider_paths;
     const bool end_times =
         opts.calculate_slider_end_times || events || stacking;
     if (!paths && !end_times)

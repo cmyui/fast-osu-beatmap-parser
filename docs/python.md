@@ -142,8 +142,8 @@ generator order, grouped by slider-span traversal. This is not necessarily
 timestamp order: a legacy last tick may be timed before a late tick or the
 repeat beginning its final span. The legacy event is the effective historical
 tail judgement, not an additional score or combo event; the real `TAIL` and
-slider `end_time` remain unchanged. This option includes path and end-time
-calculation. Each record has time, span index/start time, path progress, and a
+slider `end_time` remain unchanged. This option includes end-time
+calculation, but not each slider's `path`. Each record has time, span index/start time, path progress, and a
 position relative to the head. Native code exposes `Beatmap.slider_events`,
 indexed by slider. Without the option, events are empty. In lazer mode,
 an osu!standard map's events are timed as lazer's osu!standard sliders time
@@ -160,7 +160,7 @@ floating-point rounding differences. Coordinates are floats in both interfaces,
 including when stacking is disabled. Each object also retains `stack_height` and `stack_offset`
 in its `Stacking` value for inspection; do not add the offset again.
 Relative path/event positions remain unchanged: add them to the adjusted head.
-It includes path and end-time calculation, but not events. Native results use
+It includes end-time calculation, but not paths or events. Native results use
 `Beatmap.stacking`, indexed by hit object. Other modes are unchanged; Python
 `stacking` is `None` when not calculated. Include GENERAL, DIFFICULTY,
 TIMING_POINTS and HIT_OBJECTS when selecting sections for meaningful results.

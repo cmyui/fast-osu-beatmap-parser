@@ -199,7 +199,8 @@ static void test_canonical_dump_covers_parsed_values() {
       "osu file format v128\n[Editor]\nVelocityPresets:1,2\n"
       "[TimingPoints]\n0,500\n[HitObjects]\n"
       "10.25,20.25,1000,2,0,B2|100.25:0|100:100|0:100,1,300\n",
-      {.calculate_slider_events = true,
+      {.calculate_slider_paths = true,
+       .calculate_slider_events = true,
        .apply_stacking = true,
        .client = fosu::Client::Lazer});
   auto& map = require_parse(parsed);
@@ -237,7 +238,7 @@ static void test_option_combinations_on_reused_parser() {
     const fosu::ParseOptions full{
         .calculate_slider_events = true, .apply_stacking = true, .mods = mods};
     const auto& with_events = require_parse(parser.parse(input, full));
-    CHECK_EQ(with_events.slider_paths.size(), 1u);
+    CHECK(with_events.slider_paths.empty());
     CHECK_EQ(with_events.slider_events.size(), 1u);
     CHECK_EQ(with_events.stacking.size(), 2u);
     CHECK_EQ(canonical(with_events),
@@ -256,7 +257,7 @@ static void test_option_combinations_on_reused_parser() {
                                            .calculate_slider_events = true,
                                            .apply_stacking = true}));
     CHECK(partial.timing_points.empty());
-    CHECK_EQ(partial.slider_paths.size(), 1u);
+    CHECK(partial.slider_paths.empty());
     CHECK_EQ(partial.slider_events.size(), 1u);
     CHECK_EQ(partial.stacking.size(), 2u);
     CHECK_EQ(canonical(partial),
@@ -269,6 +270,31 @@ static void test_option_combinations_on_reused_parser() {
     CHECK(raw.stacking.empty());
     CHECK_EQ(raw.hit_objects[1].end_time, 0);
     CHECK_EQ(canonical(raw), canonical(require_parse(fresh.parse(input))));
+  }
+}
+
+// A path can have millions of points, so events and stacking don't give them.
+static void test_paths_are_only_given_when_requested() {
+  const std::string input =
+      "osu file format v14\n[Difficulty]\nSliderMultiplier:1\n"
+      "[TimingPoints]\n0,500\n[HitObjects]\n"
+      "100,100,1000,2,0,P|150:150|200:100,2,150\n100,100,2600,1,0\n";
+  for (const auto client : {fosu::Client::Stable, fosu::Client::Lazer}) {
+    for (const auto* engine :
+         {&fosu::internal::compiled_engine, &fosu_test::scalar_engine()}) {
+      fosu::Parser       without_paths(*engine);
+      fosu::Parser       with_paths(*engine);
+      fosu::ParseOptions options{.calculate_slider_events = true,
+                                 .apply_stacking = true,
+                                 .client = client};
+      const auto& map = require_parse(without_paths.parse(input, options));
+      options.calculate_slider_paths = true;
+      auto& full = require_parse(with_paths.parse(input, options));
+      CHECK(map.slider_paths.empty());
+      CHECK_EQ(full.slider_paths.size(), 1u);
+      full.slider_paths = {};
+      CHECK_EQ(canonical(map), canonical(full));
+    }
   }
 }
 
@@ -420,6 +446,7 @@ int main() {
   test_rejected_slider_points();
   test_canonical_dump_covers_parsed_values();
   test_option_combinations_on_reused_parser();
+  test_paths_are_only_given_when_requested();
   test_event_budget_failure_and_reuse();
   test_tick_endpoint_exclusion();
   test_multisegment_path_trim();
