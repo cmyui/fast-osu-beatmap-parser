@@ -102,6 +102,7 @@ def main():
             try:
                 beatmap = fosu.parse_file(
                     path,
+                    calculate_slider_paths=True,
                     calculate_slider_events=True,
                     apply_stacking=True,
                     client="lazer",
