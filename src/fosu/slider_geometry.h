@@ -538,7 +538,8 @@ inline bool reaches_declared_length(const Beatmap&   map,
   const auto& slider = map.sliders[object.slider];
   const auto  control_points =
       map.slider_points.subspan(slider.point_begin, slider.point_count);
-  if (slider.length <= 0 || control_points.empty())
+  // A NaN length, like zero or less, leaves the path its natural length.
+  if (!(slider.length > 0) || control_points.empty())
     return false;
   const auto last = control_points.back();
   const auto previous = control_points.size() > 1

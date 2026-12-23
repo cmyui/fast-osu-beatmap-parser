@@ -254,6 +254,18 @@ static void test_unknown_curve_types() {
   CHECK_EQ(unloadable_line(slider("X"), Client::Stable), 5u);
 }
 
+// stable reads "NaN" as a slider's length, but no other spelling of it. An
+// infinite length never stops its ticks, so fosu refuses that too.
+static void test_unusual_slider_lengths() {
+  const auto slider = [](const char* length) {
+    return "osu file format v14\n[HitObjects]\n64,64,100,2,0,L|100:100,1," +
+           std::string(length) + "\n";
+  };
+  CHECK_EQ(unloadable_line(slider("NaN"), Client::Stable), 0u);
+  for (const char* length : {"nan", "-NaN", "NaNs", "Na", "Infinity"})
+    CHECK_EQ(unloadable_line(slider(length), Client::Stable), 3u);
+}
+
 // Like storyboard commands, stable skips colour lines indented with ' ' or
 // '_'. Lazer trims them.
 static void test_indented_colours() {
@@ -501,6 +513,7 @@ int main() {
   test_unreadable_hit_object_fails_stable();
   test_hit_object_lines_stable_skips();
   test_unknown_curve_types();
+  test_unusual_slider_lengths();
   test_indented_colours();
   test_combo_colour_order();
   test_curve_type_tokens();

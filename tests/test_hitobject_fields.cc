@@ -144,6 +144,35 @@ static void test_slider_point_pairs_resume_after_fallback() {
   }
 }
 
+// stable reads a length of "NaN", written just so; lazer rejects the slider.
+static void test_nan_slider_length() {
+  for (bool simd : {false, true}) {
+    for (const auto tail :
+         {",1,NaN", ",1, NaN ", ",1,NaN,0|0,0:0|0:0,0:0:0:0:"}) {
+      const auto document = slider_document("B|1:2" + std::string(tail));
+      const auto stable = parse_str(document, simd);
+      CHECK_EQ(stable.sliders.size(), 1u);
+      if (!stable.sliders.empty())
+        CHECK(std::isnan(stable.sliders[0].length));
+      const auto lazer = parse_str(document, simd, kLazer);
+      CHECK(lazer.hit_objects.empty());
+      CHECK_EQ(lazer.stats.malformed_lines, 1u);
+    }
+    // The other modes give it its natural length, as they do for zero.
+    for (const char* mode : {"1", "2", "3"}) {
+      const auto end_time = [&](const char* length) {
+        const auto map = parse_str(
+            "osu file format v14\n[General]\nMode: " + std::string(mode) +
+                "\n[HitObjects]\n0,0,1000,2,0,L|100:0,1," + length + "\n",
+            simd, {.calculate_slider_end_times = true});
+        return map.hit_objects.empty() ? 0 : map.hit_objects[0].end_time;
+      };
+      CHECK(end_time("0") > 1000);
+      CHECK_EQ(end_time("NaN"), end_time("0"));
+    }
+  }
+}
+
 static void test_slider_repeats_and_length() {
   struct Case {
     const char* tail;
@@ -394,6 +423,7 @@ int main() {
   test_slider_point_digit_widths();
   test_slider_point_pairs_resume_after_fallback();
   test_slider_repeats_and_length();
+  test_nan_slider_length();
   test_slider_sounds();
   test_hitobject_details();
   return test_result();
