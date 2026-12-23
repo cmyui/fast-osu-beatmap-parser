@@ -933,6 +933,10 @@ PyObject* parser_parse_impl(PyObject* object, PyObject* args, bool file) {
       PyErr_SetString(PyExc_ValueError, "invalid input");
       throw PythonError{};
     }
+    // Events and stacking calculate paths too, but one can have millions of
+    // points, which take gigabytes as Python objects.
+    if (!options.calculate_slider_paths)
+      result->slider_paths = {};
     PauseGC          pause_gc;
     BeatmapConverter converter(*result, *state);
     return converter.beatmap().release();

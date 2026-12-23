@@ -115,9 +115,15 @@ def test_slider_events_convert(tmp_path):
         path_progress=0.75,
         position=fosu.PathPoint(300, 0),
     )
+    # Paths can be huge, so they're only returned on request.
+    assert slider.path is None
+    with_path = fosu.parse(
+        data, calculate_slider_events=True, calculate_slider_paths=True
+    ).hit_objects[0]
+    assert with_path.events == slider.events
     # The Python path query agrees with the native event positions.
     for event in slider.events:
-        position = fosu.slider_position_at(slider.path, event.path_progress)
+        position = fosu.slider_position_at(with_path.path, event.path_progress)
         assert (event.position.x, event.position.y) == pytest.approx(
             (position.x, position.y)
         )

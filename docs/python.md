@@ -138,7 +138,8 @@ slider's `velocity` in osu! pixels per millisecond (otherwise `None`).
 
 `calculate_slider_events=True` additionally populates `slider.events` with
 `HEAD`, `TICK`, `REPEAT`, `LEGACY_LAST_TICK`, and `TAIL` records in official
-generator order, grouped by slider-span traversal. This is not necessarily
+generator order, grouped by slider-span traversal. It doesn't return each
+slider's `path` unless `calculate_slider_paths=True` is passed too. This is not necessarily
 timestamp order: a legacy last tick may be timed before a late tick or the
 repeat beginning its final span. The legacy event is the effective historical
 tail judgement, not an additional score or combo event; the real `TAIL` and
