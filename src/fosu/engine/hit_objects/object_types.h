@@ -63,10 +63,14 @@ struct TimedHitObjectDetails {
 template <Client C>
 const char* parse_end_time(const char* p, const char* end, f64& out) {
   if constexpr (C == Client::Stable) {
+    // Unlike osu!'s other integers, these include INT32_MIN.
+    const char* first = skip_numeric_space(p, end);
     i64         value = 0;
-    const char* next = parse_osu_int(p, end, value);
+    const char* next = parse_i64(first, end, value);
+    if (next == first || value < INT32_MIN || value > INT32_MAX)
+      return p;
     out = static_cast<f64>(value);
-    return next;
+    return skip_numeric_space(next, end);
   } else {
     return parse_osu_double(p, end, out);
   }

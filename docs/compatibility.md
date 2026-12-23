@@ -62,8 +62,8 @@ compiles its own parse, so the choice adds no per-line cost.
   segment's first point as its end. Lazer would also read a longer token starting with
   a letter as a type; fosu rejects it, so in stable mode the map is unloadable.
 - **Coordinates and slider lengths.** Lazer rejects values beyond ±131,072.
-  stable has no bound; fosu keeps its control points within int32 and its
-  lengths finite.
+  stable has no bound: it clamps an object's position to the playfield. fosu
+  keeps stable's control points within int32 and its lengths finite.
 - **Hit object times.** stable truncates start times toward zero to whole
   milliseconds, before a pre-v5 map's 24 ms offset. It reads spinner and hold
   end times as integers, so it cannot load a map where either has a fraction
