@@ -44,7 +44,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   check("[HitObjects]\n" + text, timing);
   check("osu file format v14\n[TimingPoints]\n" + text, timing);
   if (size <= 4096) {
-    const fosu::ParseOptions all{.calculate_slider_events = true,
+    const fosu::ParseOptions all{.calculate_slider_paths = true,
+                                 .calculate_slider_events = true,
                                  .apply_stacking = true};
     check(text, all);
     check("[HitObjects]\n" + text, all);

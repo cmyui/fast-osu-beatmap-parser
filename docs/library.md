@@ -83,7 +83,10 @@ with each object's `stack_height` and `stack_offset`, and moves each object
 and its slider's control points by that offset. `{.calculate_stacking = true}`
 fills `Beatmap::stacking` alone and leaves every object where the map places
 it, for callers that need both the heights and the exact unstacked positions.
-Either one also calculates slider paths and end times.
+Either one also calculates slider end times.
+
+`Beatmap::slider_paths` is empty unless `{.calculate_slider_paths = true}` is
+passed, also when events or stacking are calculated.
 
 ## Runtime engine selection
 
