@@ -26,6 +26,7 @@ jobs:
   clangd:
     name: clangd / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -48,8 +49,10 @@ jobs:
       - name: Install clangd 23 on macOS
         if: runner.os == 'macOS'
         run: |
-          brew install llvm
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          # Homebrew has no built llvm for Intel, and compiling it takes hours.
+          curl -fsSL https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip -o clangd.zip
+          unzip -q clangd.zip -d build/clangd-tool
+          echo "$PWD/build/clangd-tool/clangd_23.1.0/bin" >> "$GITHUB_PATH"
       - name: Install clangd 22 on Windows
         if: runner.os == 'Windows'
         shell: pwsh
