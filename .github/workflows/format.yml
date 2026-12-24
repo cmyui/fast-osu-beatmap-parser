@@ -26,6 +26,7 @@ jobs:
   clangd:
     name: clangd / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -48,8 +49,11 @@ jobs:
       - name: Install clangd 23 on macOS
         if: runner.os == 'macOS'
         run: |
-          brew install llvm
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          # Homebrew has no built llvm for Intel, and compiling it takes hours.
+          curl -fsSL https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip -o clangd.zip
+          mkdir build
+          unzip -q clangd.zip -d build/clangd-tool
+          echo "$PWD/build/clangd-tool/clangd_23.1.0/bin" >> "$GITHUB_PATH"
       - name: Install clangd 22 on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -64,7 +68,8 @@ jobs:
         run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON -DCMAKE_C_COMPILER=clang-23 -DCMAKE_CXX_COMPILER=clang++-23
       - name: Configure compile commands on macOS
         if: runner.os == 'macOS'
-        run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON
+        # Without the architecture, clangd takes an Intel Mac for an ARM one.
+        run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON -DCMAKE_OSX_ARCHITECTURES="$(uname -m)"
       - name: Configure compile commands on Windows
         if: runner.os == 'Windows'
         run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
