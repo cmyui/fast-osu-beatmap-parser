@@ -68,7 +68,8 @@ jobs:
         run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON -DCMAKE_C_COMPILER=clang-23 -DCMAKE_CXX_COMPILER=clang++-23
       - name: Configure compile commands on macOS
         if: runner.os == 'macOS'
-        run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON
+        # Without the architecture, clangd takes an Intel Mac for an ARM one.
+        run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON -DCMAKE_OSX_ARCHITECTURES="$(uname -m)"
       - name: Configure compile commands on Windows
         if: runner.os == 'Windows'
         run: cmake -S . -B build/clangd -G Ninja -DFOSU_BUILD_PYTHON=ON -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
